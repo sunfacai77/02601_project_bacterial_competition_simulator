@@ -133,7 +133,7 @@ def initialize_environment(
                 energy=0.0,
                 energy_recovery_rate=2.0,
                 growth_rate=1.0,
-                growth_stage=0.0,
+                growth_stage=random.uniform(0,8),
                 growth_threshold=8.0,
                 division_time=2.0,
                 is_division=False,
