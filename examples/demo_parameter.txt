@@ -1,0 +1,70 @@
+
+[src/divison.py]
+MIN_DIVISION_INTEGRITY = 0.2
+ENERGY_COMPETE = 0.05
+DIVISION_DELAY = 0.2
+DEAD_EFFECT = 0.05
+consumed_engery_growth = b.growth_rate * time_step * (1 + random.uniform(-0.1, 0.1))
+b.division_time = 2.0 (divide() reset, line 86)
+offset = 4
+
+[src/initialization.py]
+spread = 0.06 * width
+integrity = 1
+attack_cooldown_remaining = 0
+energy = 0
+energy_recovery_rate = 2
+growth_rate = 1
+growth_stage = random.uniform(0, 8)
+growth_threshold = 8
+division_time = 2
+is_division = False
+
+[src/interactions.py]
+MIN_INTEGRITY_DAMAGE = 0.4
+MAX_INTEGRITY_DAMAGE = 0.6
+ATTACK_COOLDOWN = 1
+KILL_COST = 0.2
+
+[src/environment.py]
+DEFAULT_DEAD_CELL_CLEARANCE_TIME = 10
+num_competitor = count_neighbors(bacterium, next_environment, 2 * next_environment.contact_distance)
+dead_neighbors = count_dead_neighbors(bacterium, next_environment, next_environment.contact_distance)
+
+[examples/basic_simulation.py]
+width = 2000
+max_bacterium_speed = 120
+proximity = 300
+num_gens = 600
+time_step = 0.1
+canvas_width = 600
+drawing_frequency = 2
+num_attackers = 15
+num_targets = 35
+contact_distance = 10
+motility_speed = 80
+mean_run_time = 1
+
+layout = uniform
+crowding_radius = 0
+crowding_threshold = 0
+crowded_speed_factor = 1
+slow_zone_radius = 0.2* width 
+slow_zone_min_factor = 0.05
+
+[examples/simulation with division.py]
+width = 2000
+max_bacterium_speed = 120
+proximity = 300
+num_gens = 200
+time_step = 0.1
+canvas_width = 600
+drawing_frequency = 2
+num_attackers = 25
+num_targets = 25
+contact_distance = 15
+motility_speed = 80
+mean_run_time = 1
+
+
+

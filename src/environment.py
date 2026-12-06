@@ -12,6 +12,7 @@ DEFAULT_DEAD_CELL_CLEARANCE_TIME = 10.0  # Simulation seconds
 @dataclass
 class Environment:
     """
+    # Author: Shengxuan
     A square surface containing the bacteria at a single time point.
 
     Attributes:
@@ -22,8 +23,7 @@ class Environment:
         contact_distance: Separate threshold for bacterial contact and killing.
         dead_cell_clearance_time: Seconds a dead agent stays in the environment.
 
-    Defaults follow the zero/empty dataclass style of the homework. Set actual
-    simulation parameters during initialization; they are not biological units.
+    Set actual simulation parameters during initialization; they are not biological units.
     """
 
     width: float = 0.0
@@ -63,6 +63,7 @@ class Environment:
 
     def slow_zone_centers(self) -> list[OrderedPair]:
         """
+        # Author: Shengxuan
         Return 4 centers of slow zones, as in Universe.slow_zone_centers.
         """
 
@@ -78,6 +79,7 @@ class Environment:
 
     def slow_zone_speed_factor(self, position: OrderedPair) -> float:
         """
+        # Author: Shengxuan
         Return the speed factor for a bacterium at the given position.
         Based on the distance to the nearest slow zone center, the distance determines the speed factor(linear interpolation
         """
@@ -99,6 +101,7 @@ class Environment:
 
 def copy_environment(current_environment: Environment) -> Environment:
     """
+    # Author: Shengxuan
     Return an independent copy, as in copy_sky/copy_universe.
 
     Copy every parameter and bacterium, including alive and bacteria_type.
@@ -109,7 +112,7 @@ def copy_environment(current_environment: Environment) -> Environment:
 
     new_environment = Environment(
         width=current_environment.width,
-        max_bacterium_speed=current_environment.max_bacterium_speed,  # ! 没有传bacterium，会通过defauly_factory=list自动创建一个空列表?
+        max_bacterium_speed=current_environment.max_bacterium_speed,  # make a default list for bacteria
         proximity=current_environment.proximity,
         contact_distance=current_environment.contact_distance,
         mean_run_time=current_environment.mean_run_time,
@@ -126,8 +129,8 @@ def copy_environment(current_environment: Environment) -> Environment:
 
     for bacterium in current_environment.bacteria:
         new_bacterium = Bacterium(
-            position=OrderedPair(  # ! 不能写position=bacterium.position, 是浅拷贝，后续会改改变原值
-                bacterium.position.x,  # ! 数值copy，对象不copy
+            position=OrderedPair(  # make a deep copy
+                bacterium.position.x,  
                 bacterium.position.y
             ),
             velocity=OrderedPair(
@@ -167,6 +170,7 @@ def count_neighbors(
         radius: float
 ) -> int:
     """
+    Author: Shengxuan
     Count the number of LIVING neighbors within the specified radius.
     """
     neighbor_count = 0
@@ -188,6 +192,7 @@ def count_dead_neighbors(
         radius: float
     ) -> int:
     """
+    Author: Houle
     Count the dead neighbors still present within the specified radius.
     """
     neighbor_count = 0
@@ -210,6 +215,7 @@ def update_environment(
         rng=None,
 ) -> Environment:
     """
+    Author:Shengxuan, Yunlu(dead cell clearance),Houle(energy and division update)
     Return the next snapshot, as in update_sky/update_universe.
 
     Copy the current environment first. For each living agent, preserve its old
@@ -249,7 +255,9 @@ def update_environment(
             rng=rng,
 
         )
-
+        
+        #count neighbour based on the previous timeshot
+        #update velocity according to aggregation level
         old_bacterium = current_environment.bacteria[index]
         neighbor_count = count_neighbors(old_bacterium, current_environment, current_environment.crowding_radius)
 
@@ -273,12 +281,14 @@ def update_environment(
             time_step,
         )
 
+    # clear out dead cells that have remained for a certain amount of time
     clearance_time = next_environment.dead_cell_clearance_time
     next_environment.bacteria = [
         bacterium for bacterium in next_environment.bacteria
         if not bacterium.advance_death_timer(time_step, clearance_time)
     ]
 
+    # update energy and division state
     for bacterium in next_environment.bacteria:
         if not bacterium.alive:
             continue
@@ -295,7 +305,7 @@ def update_environment(
     next_environment.bacteria.extend(new_born)  # add newly divided bacteria from this round
     # do not update them in this round, put outside of the loop
 
-    # After all motion update is complete, detect contacts and resolve killing on the copy(interaction)
+    # After all motion update is complete, detect contacts and resolve killing on the copy
     contacts = detect_contacts(next_environment)  # ! return a list of ContactPairs, a tuple of two bacteria
     resolve_killing(contacts)  # ! update integrity I and alive status
 
