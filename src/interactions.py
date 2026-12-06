@@ -22,20 +22,20 @@ KILL_COST = 0.2
 
 def detect_contacts(environment: Environment) -> list[ContactPair]:
     """
-    Return unique living pairs within the threshold. Author/reviewer: TODO.
+    #Author: Shengxuan
+
+    Return unique living pairs within the threshold.
 
     Use distance(b0.position, b1.position) <= environment.contact_distance.
-    distance is the OrderedPair helper in bacterium.py, matching HW1.
     Exclude self-pairs and do not return both (a, b) and (b, a).
-    Like HW1 neighbor distances, this is ordinary Euclidean distance after
-    wrap-around, not a minimum-image distance across opposite edges.
+    Ordinary Euclidean distance after wrap-around, not a minimum-image distance across opposite edges.
     """
 
     bacteria = environment.bacteria
     threshold_dis = environment.contact_distance
     contacts = []
 
-    # ranging over all of the bacteria, computing the distance for each pair
+    # ranging over all bacteria, computing the distance for each pair
     #  Out layer: start from i (len(bacteria))
     #  Inner layer: start from i+1
 
@@ -60,7 +60,9 @@ def detect_contacts(environment: Environment) -> list[ContactPair]:
 
 def kill_target(attacker: Bacterium, target: Bacterium) -> None:
     """
-    Reduce a living target's integrity I after a successful attacker contact.
+    #Author: Shengxuan, Modified by Yunlu
+
+    Reduce a living target's integrity after a successful attacker contact.
 
     Only living attacker-target inputs may trigger killing. Contact has already
     been checked by the caller; same-type pairs must not trigger killing.
@@ -68,7 +70,7 @@ def kill_target(attacker: Bacterium, target: Bacterium) -> None:
     of remaining integrity. The target dies only when integrity falls to <= 0.
     The caller checks attack energy, division state, and cooldown.
     """
-
+    # (attacker, target) satisfy the order, status and type
     if not attacker.alive or not target.alive:
         return
 
@@ -78,17 +80,21 @@ def kill_target(attacker: Bacterium, target: Bacterium) -> None:
     if target.bacteria_type != "target":
         return
 
-    # (attacker, target) satisfy the order, status and type
-
+    # attack
     target.integrity -= random.uniform(MIN_INTEGRITY_DAMAGE, MAX_INTEGRITY_DAMAGE)
+
+    # low integrity --> turn into dead cell
     if target.integrity <= 0:
         target.alive = False
+        target.time_since_death = 0.0
 
 
 
 def resolve_killing(contacts: list[ContactPair]) -> None:
     """
-    Apply killing to eligible pairs in either order. Author/reviewer: TODO.
+    #Author: Shengxuan, Modified by Yunlu, Houle
+
+    Apply killing to eligible pairs in either order.
 
     Pairs must refer to agents in the new environment, so killing cannot
     change any earlier snapshot in time_points.
@@ -112,5 +118,3 @@ def resolve_killing(contacts: list[ContactPair]) -> None:
                 b1.energy = b1.energy - KILL_COST
                 kill_target(b1, b0)
                 b1.attack_cooldown_remaining = ATTACK_COOLDOWN
-
-
