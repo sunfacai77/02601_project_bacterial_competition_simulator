@@ -17,7 +17,8 @@ BacteriaType = Literal["attacker", "target"]
 @dataclass
 class Bacterium:
     """
-    An individual agent, corresponding to Boid in HW1 and Star in HW2.
+    #Author: Yunlu
+    An individual agent
 
     Each agent has position, velocity, and acceleration as OrderedPair objects.
     bacteria_type and alive are additional state for bacterial competition.
@@ -58,6 +59,18 @@ class Bacterium:
     # may be used
     radius: float | None = None
 
+    # Elapsed simulation seconds since the cell was marked dead
+    time_since_death: float = 0.0
+
+    def advance_death_timer(self, time_step: float, clearance_time: float) -> bool:
+        """Advance a dead cell's timer and report whether it is due for removal."""
+        if self.alive:
+            return False
+
+        self.time_since_death += time_step
+        return self.time_since_death >= clearance_time or math.isclose(
+            self.time_since_death, clearance_time, rel_tol=1e-12
+        )
 
 
 def update_orientation(
@@ -67,6 +80,7 @@ def update_orientation(
     rng: random.Random | None = None,
 ) -> float:
     """
+    #Author: Yunlu
     Update the movement direction of a bacterium.
 
     Args:
@@ -106,6 +120,7 @@ def update_velocity(
     max_bacterium_speed: float,
 ) -> OrderedPair:
     """
+    #Author: Yunlu
     Update the velocity of a bacterium.
 
     Args:
@@ -141,6 +156,7 @@ def update_position(
     time_step: float,
 ) -> OrderedPair:
     """
+    #Author: Yunlu
     Update the position of a bacterium.
 
     Args:
@@ -228,6 +244,7 @@ def update_position(
 
 def limit_speed(vel: OrderedPair, max_speed: float) -> OrderedPair:
     """
+    #Author: Yunlu
     Limit the speed of a bacterium.
 
     Args:
@@ -252,6 +269,7 @@ def limit_speed(vel: OrderedPair, max_speed: float) -> OrderedPair:
 
 def sum_vectors(vectors: list[OrderedPair]) -> OrderedPair:
     """
+    #Author: Yunlu
     Sum multiple vectors.
 
     Args:
@@ -271,6 +289,7 @@ def sum_vectors(vectors: list[OrderedPair]) -> OrderedPair:
 
 def distance(p0: OrderedPair, p1: OrderedPair) -> float:
     """
+    #Author: Yunlu
     Compute the Euclidean distance between two points in 2D space.
     Input:
         p0 (OrderedPair): The first point, with x and y coordinates.
