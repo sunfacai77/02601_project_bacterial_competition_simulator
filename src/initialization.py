@@ -25,7 +25,8 @@ def initialize_environment(
     dead_cell_clearance_time: float = DEFAULT_DEAD_CELL_CLEARANCE_TIME,
 ) -> Environment:
     """
-    Create an initial snapshot using the HW1 sampling pattern.
+    #Author: Shengxuan
+    Create an initial snapshot.
 
     Sample each position coordinate uniformly in [0, width] and each velocity
     component in [-initial_velocity_range, initial_velocity_range]. Set initial
@@ -54,7 +55,7 @@ def initialize_environment(
     bacteria = []
 
 
-    #  establish empty environment first
+    # First step: create an empty environment
     environment = Environment(
         width=width,
         bacteria=bacteria,
@@ -83,7 +84,7 @@ def initialize_environment(
     # and sample each position coordinate uniformly in [center_x - cluster_radius, center_x + cluster_radius] and [center_y - cluster_radius, center_y + cluster_radius]
 
     center_y = width / 2
-    spread = 0.06 * width      #? standaerd deviation of the cluster distribution(可调整)
+    spread = 0.06 * width      # standard deviation of the cluster distribution, adjustable
 
     for bacteria_type, count in (
         ("attacker", num_attackers),
@@ -133,7 +134,7 @@ def initialize_environment(
                 energy=0.0,
                 energy_recovery_rate=2.0,
                 growth_rate=1.0,
-                growth_stage= random.uniform(0,8),
+                growth_stage=random.uniform(0,8),  #random initial stage
                 growth_threshold=8.0,
                 division_time=2.0,
                 is_division=False,
