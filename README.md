@@ -1,70 +1,65 @@
 # Bacterial Competition Simulator
 
-Our final project for 02601 builds on the Sky and Boids simulations from class. We are developing a Python model of bacteria competing on a two-dimensional surface. Each bacterium is an individual agent, and we want to explore how movement and local contact affect the survival of attacker and target populations.
+This project uses a Python agent-based model to explore how spatial organization and local cell interactions affect type VI secretion system (T6SS)-mediated bacterial competition. Inspired by the course's Boids simulation, it represents attackers and targets as individual agents on a square, two-dimensional surface.
 
-We plan to use biological mechanisms and parameters from the literature to guide the model. The first step is to get a small simulation working before adding more detailed biology.
+## Team contributions
 
-## Where we are now
+| Team member | Project Report 1 | Project Report 2 |
+| --- | --- | --- |
+| Yunlu Sun | Implemented cell state, coordinates, and movement in `src/bacterium.py` and `src/datatypes.py`. | Implemented attack eligibility and cumulative damage in `src/interactions.py`, tracked and updated attack cooldowns in `src/bacterium.py` and `src/environment.py`, and added integrity checks for division in `src/divison.py`. |
+| Shengxuan Quan | Implemented environment updates and population initialization in `src/environment.py` and `src/initialization.py`, and the initial contact detection and killing rules in `src/interactions.py`. | Added the three starting layouts in `src/initialization.py`, crowding-based slowdown in `src/environment.py`, and settings for both in `examples/basic_simulation.py`. |
+| Houle Chen | Connected the simulation loop and animation in `src/simulation.py` and `src/visualization.py`, and wired them into `examples/basic_simulation.py`. | Implemented energy recovery, growth, and timed division in `src/divison.py`, integrated those updates in `src/environment.py`, added the energy cost of attacks in `src/interactions.py`, and wrote `examples/simulation_with_division.py`. |
 
-This repository currently contains the project skeleton: data classes, function interfaces, a planned example, and space for tests. The simulation logic has **not been implemented yet**.
+The team discussed the overall design, integration, and testing together.
 
-For Checkpoint 1, our goal is to:
+## Current progress
 
-- Create attacker and target bacteria and place them in an environment.
-- Move them through a sequence of time steps and handle the boundaries.
-- Add a simple contact-killing rule and plot the population in space.
+The first checkpoint integrated movement, contact detection, and animation into a working simulation. The current version also models growth, division, cumulative damage, and spatial effects on movement.
 
+- **Movement and spatial organization.** Cells move in runs with random direction changes and turn inward at the boundaries. Starting positions can be uniform, concentrated in one mixed cluster, or split into separate attacker and target clusters. Optional rules slow cells in crowded neighborhoods or inside circular slow zones.
+- **Energy, growth, and division.** Cells replenish energy and spend it on growth. Nearby living cells reduce energy intake. Eligible cells enter a timed division stage after reaching a growth threshold, then produce a daughter cell of the same type. Dividing cells stay still, and nearby dead cells can delay the start of attacker division.
+- **Contact-based attacks.** Attacks require an attacker and a target within contact distance. The attacker must have enough energy, be past its cooldown, and be outside the division stage. Each attack consumes energy and reduces target integrity. Targets die when integrity reaches zero or below. Low integrity also prevents division.
+- **Snapshots and visualization.** The simulator saves the initial state and a separate snapshot after each update. Animations show living attackers in red, living targets in green, and dead cells in gray until their clearance time expires. The default clearance time is 10 simulation seconds.
+
+Each step updates movement, clears expired dead cells, advances energy and division, adds daughter cells, and then checks contacts and resolves attacks.
+
+## Run the examples
+
+From the repository root, install the dependencies and run the basic demo.
+
+```sh
+python -m pip install -r requirements.txt
+python -m examples.basic_simulation
+```
+
+The basic demo starts with 25 attackers and 25 targets in a uniform layout with circular slow zones. It prints final cell counts and writes `outputs/basic_simulation.mp4`. To try a different starting layout or enable crowding-based slowdown, edit the settings in [`examples/basic_simulation.py`](examples/basic_simulation.py).
+
+Run the division demo to report the number of daughter cells and the time of the first completed division, if one occurs.
+
+```sh
+python -m examples.simulation_with_division
+```
+
+The division demo writes `outputs/simulation_with_division.mp4`.
+
+Run the automated tests from the repository root.
+
+```sh
+python -m unittest discover -s tests
+```
+
+Some tests still use earlier attack settings, division function signatures, and dead-cell clearance timings, so the full suite currently reports failures.
 
 ## Repository layout
 
-```text
-src/
-    __init__.py
-    datatypes.py          # OrderedPair, shared by positions and motion vectors
-    bacterium.py          # Bacterium and motion/vector helpers
-    environment.py        # Environment, copy_environment, update_environment
-    initialization.py     # Build the initial population
-    interactions.py       # Contact detection and killing
-    simulation.py         # simulate_bacteria and the list of time points
-    visualization.py      # animate_system, draw_to_canvas, draw_bacterium
-examples/
-    __init__.py
-    basic_simulation.py   # Intended entry point once the core is ready
-tests/
-    test_bacterium.py
-    test_environment.py
-    test_interactions.py
-    test_simulation.py
-requirements.txt
-```
+| Path | Contents |
+| --- | --- |
+| `src/bacterium.py`, `src/datatypes.py` | Cell state, movement, and coordinate types |
+| `src/initialization.py`, `src/environment.py` | Initial layouts, spatial rules, and time-step updates |
+| `src/interactions.py`, `src/divison.py` | Contact detection, attack rules, energy, and division |
+| `src/simulation.py`, `src/visualization.py` | Snapshot generation and animation rendering |
+| `examples/`, `tests/` | Runnable demos and automated tests |
 
-The flow follows our homework: create an initial state, simulate a list of time points, then render the saved states. 
+## Next steps
 
-## First round of work
-
-| Owner | Main responsibility | Suggested branch |
-| --- | --- | --- |
-| Member 1 | `Bacterium`, motion updates, speed limits, and vector helpers |
-| Member 2 | `Environment`, copying and updating snapshots, initialization, and boundaries |
-| Member 3 | Contact detection, simple killing, and visualization |
-| All three | Connect the modules through `simulate_bacteria`, finish the example, and check the results |
-
-Each person should add tests for their own part.
-
-## Shared interface
-
-- Positions, velocities, and accelerations are `OrderedPair` objects, accessed through `.x` and `.y`, as in both assignments. Dataclass vector and list fields use `default_factory` so agents do not share mutable defaults.
-- `bacteria_type` is either `"attacker"` or `"target"`. Every bacterium has an `alive` flag.
-- `Environment.bacteria` stores both living and dead bacteria. Dead bacteria remain available for bookkeeping but do not move or participate in contacts. The first renderer will draw living bacteria only.
-- Motion follows the HW1 interfaces: compute new acceleration from the current environment; update velocity using the average of old and new acceleration, then limit speed; update position using old velocity and old acceleration. Save independent copies of those old vectors before assigning updates. Motion helpers return values for the caller to assign.
-- The surface is a square spanning `[0, width]` on both axes. `update_position` wraps coordinates around the boundaries, following Boids. `in_field` is the bounds-check interface from Barnes-Hut; it does not remove agents.
-- `proximity` is a neighborhood threshold for future movement rules. `contact_distance` is a separate bacterial interaction parameter. The Boids separation, alignment, and cohesion rules and the Barnes-Hut gravity/quadtree algorithm are not part of the initial bacterial model.
-- For the initial point-agent model, contact means ordinary Euclidean `distance(p0, p1) <= environment.contact_distance`. `detect_contacts(environment)` returns each living pair once. This follows HW1's distance convention: opposite edges are not treated as neighboring points despite wrap-around movement. We may revisit that choice for later experiments.
-- `kill_target(attacker, target)` is the simple first rule: mark a living target dead after contact. `resolve_killing` selects attacker-target pairs from the detected contacts. Probability models can replace this later.
-- `initialize_environment` creates the initial agents and settings. `update_environment` copies a snapshot, updates living agents, then detects contacts and resolves killing on the new copy. All movement decisions read the old state.
-- `simulate_bacteria` returns `num_gens + 1` independent snapshots in `time_points`, starting with the initial environment. Snapshot `i` represents time `i * time_step`. Copy every agent and vector so future updates and killing cannot change earlier states.
-- `animate_system(time_points, canvas_width, drawing_frequency)` renders saved snapshots without advancing the simulation. It returns RGB NumPy arrays for imageio, as in HW1. Population curves can later be computed by counting living attackers and targets in each snapshot.
-
-The signatures and docstrings in `src/` describe these interfaces.
-
-The example uses HW1 settings: `width=2000.0`, `max_bacterium_speed=120.0`, `proximity=300.0`, initial velocity components in `[-60, 60]`, `num_gens=200`, `time_step=0.1`, `canvas_width=600`, `drawing_frequency=2`, and video output at 30 fps. The split into 25 attackers and 25 targets, `contact_distance=10.0`, and `seed=42` are project demo choices. These numbers are a familiar debugging starting point; physical units and bacterial parameters still need to be chosen.
+The current settings are exploratory. The next stage will compare repeated runs across layouts and model settings, evaluate how contact-list order affects target selection, and refine the rules that govern when an attacker starts division. Calibration against experimental data remains future work.
