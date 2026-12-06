@@ -17,11 +17,18 @@ def update_energy(b: Bacterium, time_step: float, competitor: int) -> None:
     #Author: Houle
     Update a bacterium's energy and growth progress for one time step.
 
+    Args:
+        b: Bacterium to be updated.
+        time_step: Duration of the current simulation step.
+        competitor: Number of nearby bacteria competing for resources.
+
+    The bacterium is modified in place.
+
     First, replenish the bacterium's available energy.
     Then spend some of that energy on growth and add the amount spent to growth_stage,
     which tracks the total energy invested in growth since the last division.
     """
-    
+
     #add new energy to bacteria, negatively correlated with density
     base_energy_intake = b.energy_recovery_rate*time_step
     adjusted_energy_intake = base_energy_intake / (1.0 + ENERGY_COMPETE * competitor)
@@ -39,6 +46,13 @@ def update_divide_state(b: Bacterium, time_step: float, dead_neighbour: int) -> 
     """
     Author: Houle
     Advance a bacterium's division state by one time step.
+
+    Args:
+        b: Bacterium to be updated.
+        time_step: Duration of the current simulation step.
+        dead_neighbour: Number of nearby dead bacteria.
+
+    The bacterium is modified in place.
 
     If the bacterium is not dividing, check whether its accumulated energy
     investment in growth has reached the growth threshold. If it has, mark
@@ -74,6 +88,13 @@ def divide(b: Bacterium, environment_width: float) -> Bacterium:
     """
     Author: Houle
     Update the parent in place and return a new daughter bacterium.
+
+    Args:
+        b: Parent bacterium undergoing division.
+        environment_width: Width of the simulation environment.
+
+    Returns:
+        A new daughter bacterium positioned near the parent.
 
     Reset the parent's growth_stage to zero and clear its dividing state.
     Create a daughter of the same type at a nearby position with zero
