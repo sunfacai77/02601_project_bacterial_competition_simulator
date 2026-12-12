@@ -12,9 +12,9 @@ This project uses a Python agent-based model to explore how spatial organization
 
 The team discussed the overall design, integration, and testing together.
 
-## Current progress
+## Model overview
 
-The first checkpoint integrated movement, contact detection, and animation into a working simulation. The current version also models growth, division, cumulative damage, and spatial effects on movement.
+The simulator tracks how movement, growth, division, and contact-based attacks change the positions and population sizes of attackers and targets over time.
 
 - **Movement and spatial organization.** Cells move in runs with random direction changes and turn inward at the boundaries. Starting positions can be uniform, concentrated in one mixed cluster, or split into separate attacker and target clusters. Optional rules slow cells in crowded neighborhoods or inside circular slow zones.
 - **Energy, growth, and division.** Cells replenish energy and spend it on growth. Nearby living cells reduce energy intake. Eligible cells enter a timed division stage after reaching a growth threshold, then produce a daughter cell of the same type. Dividing cells stay still, and nearby dead cells can delay the start of attacker division.
@@ -60,6 +60,8 @@ Some tests still use earlier attack settings, division function signatures, and 
 | `src/simulation.py`, `src/visualization.py` | Snapshot generation and animation rendering |
 | `examples/`, `tests/` | Runnable demos and automated tests |
 
-## Next steps
+## Discussion
 
-The current settings are exploratory. The next stage will compare repeated runs across layouts and model settings, evaluate how contact-list order affects target selection, and refine the rules that govern when an attacker starts division. Calibration against experimental data remains future work.
+The model links population changes to individual encounters. Starting layouts and movement rules shape which cells come into contact. A contact can reduce a target's integrity without killing it, and low integrity can prevent division. Population trajectories therefore reflect both cell deaths and changes in how often new cells are produced.
+
+The demo animations illustrate how these rules play out in individual runs. When an attacker encounters multiple eligible targets in one time step, processing order determines which target it attacks before its cooldown starts. This ordering effect and the choice of uncalibrated parameters limit how far the demo outcomes can be generalized to real bacterial populations.
